@@ -25,12 +25,12 @@ def run_review(
     company_name: str,
     analysis_json_path: Path,
     model: str | None = None,
-    style_version: str = "1.0",
+    style_version: str = "1.1",
     limit: int = 0,
     progress_callback: Callable[[int, int, RequirementItem, float], None] | None = None,
 ) -> None:
     if style_version not in STYLE_VERSIONS:
-        style_version = "1.0"
+        style_version = "1.1"
 
     requirements = load_requirements(requirements_path)
     if limit > 0:
@@ -64,7 +64,7 @@ def review_requirement(
     client: ModelClient,
     item: RequirementItem,
     manual_pages: list[ManualPage],
-    style_version: str = "1.0",
+    style_version: str = "1.1",
 ) -> ReviewResult:
     relevant_pages = select_relevant_pages(item, manual_pages)
     prompt = build_prompt(item, relevant_pages, len(manual_pages), style_version=style_version)
@@ -109,7 +109,7 @@ def select_relevant_pages(item: RequirementItem, manual_pages: list[ManualPage],
     return top_pages
 
 
-def build_prompt(item: RequirementItem, relevant_pages: list[ManualPage], total_pages: int, style_version: str = "1.0") -> str:
+def build_prompt(item: RequirementItem, relevant_pages: list[ManualPage], total_pages: int, style_version: str = "1.1") -> str:
     excerpt = "\n\n".join(f"[page {page.page_number}]\n{page.text[:3000]}" for page in relevant_pages)
     style_rules = get_style_rules(style_version)
     required_severity = normalize_severity(item.severity)
@@ -141,7 +141,7 @@ JSON 외의 설명은 절대 출력하지 말라.
 3. 제품 성격상 적용 대상이 아니면 status를 \"not_applicable\"로 둔다.
 4. page_references는 `p.3`, `p.5~7`, `p.2, p.8` 형식을 사용한다.
 5. summary는 결함요약 칸에 바로 들어갈 짧은 문장이다.
-6. description은 첫 줄에 `[사용자설명서 p.x]` 형식의 페이지 표기를 포함하고, 이후 왜 누락인지 또는 어떤 정보가 있는지 설명한다.
+6. description은 `[사용자설명서 p.x]` 형식의 페이지 표기를 포함하고, 확인된 사실만 간단히 적는다. 설명문, 추론문, 판단문은 쓰지 않는다.
 7. evidence는 근거 문장 목록이다.
 8. summary, page_references, description, evidence의 문자열 값은 모두 한국어로 작성한다.
 9. missing으로 판단되면 결함 정도는 반드시 기준 결함 정도와 같아야 한다.
@@ -214,16 +214,29 @@ def normalize_missing_summary(item: RequirementItem, fallback_summary: str) -> s
 def normalize_missing_description(item: RequirementItem, fallback_description: str) -> str:
     text = f"{item.category} {item.detail}"
     cleaned = fallback_description.strip()
-    if cleaned and len(cleaned) <= 60 and ("없음" in cleaned or "누락" in cleaned):
-        return cleaned
+    if cleaned and len(cleaned) <= 40 and ("없음" in cleaned or "누락" in cleaned):
+        return simplify_fact_sentence(cleaned)
     if "모델" in text:
         return "사용 모델의 세부 정보가 기재되어 있지 않음."
     if "설명서" in text or "매뉴얼" in text:
         return "제품 설명서의 제공 여부에 대한 정보가 없음."
 
     if cleaned:
-        return f"{cleaned}."
-    return "정보가 없음."
+        return simplify_fact_sentence(cleaned)
+    return "관련 정보가 없음."
+
+
+def simplify_fact_sentence(text: str) -> str:
+    sentence = text.strip().rstrip(".。")
+    separators = [",", "그리고", "하지만", "때문에", "따라서", "그래서", "그러나", "해당", "이로 인해"]
+    for separator in separators:
+        if separator in sentence:
+            sentence = sentence.split(separator, 1)[0].strip()
+    if not sentence:
+        return "관련 정보가 없음."
+    if not sentence.endswith("."):
+        sentence += "."
+    return sentence
 
 
 def format_page_references(pages: list[ManualPage]) -> str:

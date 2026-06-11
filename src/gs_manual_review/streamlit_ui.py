@@ -70,7 +70,7 @@ def render_review_app(
         if "custom_model_name" not in st.session_state:
             st.session_state.custom_model_name = default_model
         if "style_version" not in st.session_state:
-            st.session_state.style_version = "1.0"
+            st.session_state.style_version = "1.1"
 
         selection_mode = st.radio(
             "모델 선택 방식",

@@ -18,7 +18,7 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--template", default="docs/gs_defect_report_template.xlsx")
     parser.add_argument("--company", default="검토대상업체")
     parser.add_argument("--model", default="", help="Ollama/OpenAI-compatible model name to use")
-    parser.add_argument("--style-version", default="1.0", choices=["1.0", "1.1"], help="Report wording style version")
+    parser.add_argument("--style-version", default="1.1", choices=["1.0", "1.1"], help="Report wording style version")
     parser.add_argument("--analysis-json", default="")
     parser.add_argument("--limit", type=int, default=0, help="Process only the first N requirements for quick testing")
     return parser

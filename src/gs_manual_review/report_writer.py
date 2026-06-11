@@ -11,6 +11,7 @@ from .types import ReviewResult
 
 DATA_START_ROW = 5
 TOTAL_COLUMNS = 17
+ROW_HEIGHT = 80
 
 
 def write_report(template_path: Path, output_path: Path, company_name: str, results: list[ReviewResult]) -> None:
@@ -24,10 +25,11 @@ def write_report(template_path: Path, output_path: Path, company_name: str, resu
     for row_index, result in enumerate(missing_items, start=DATA_START_ROW):
         if row_index > DATA_START_ROW:
             copy_row_style(worksheet, DATA_START_ROW, row_index)
+        worksheet.row_dimensions[row_index].height = ROW_HEIGHT
         worksheet.cell(row=row_index, column=1, value=row_index - DATA_START_ROW + 1)
         worksheet.cell(row=row_index, column=2, value="시험환경\n모든 OS")
         worksheet.cell(row=row_index, column=3, value=result.summary)
-        worksheet.cell(row=row_index, column=4, value="L")
+        worksheet.cell(row=row_index, column=4, value=result.severity)
         worksheet.cell(row=row_index, column=5, value="A")
         worksheet.cell(row=row_index, column=6, value="일반적요구사항")
         worksheet.cell(row=row_index, column=7, value=result.description)
@@ -61,3 +63,4 @@ def copy_row_style(worksheet, source_row: int, target_row: int) -> None:
         target.border = copy(source.border)
         target.alignment = copy(source.alignment)
         target.protection = copy(source.protection)
+    worksheet.row_dimensions[target_row].height = ROW_HEIGHT

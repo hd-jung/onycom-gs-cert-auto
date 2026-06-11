@@ -1,0 +1,40 @@
+﻿{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "Run Streamlit App",
+      "type": "shell",
+      "command": "C:\\Users\\onyco\\miniconda3\\envs\\gs-cert-auto_py311\\python.exe",
+      "args": [
+        "-m",
+        "streamlit",
+        "run",
+        ".\\app.py"
+      ],
+      "options": {
+        "cwd": "${workspaceFolder}"
+      },
+      "problemMatcher": []
+    },
+    {
+      "label": "Run GS Review Sample",
+      "type": "shell",
+      "command": "C:\\Users\\onyco\\miniconda3\\envs\\gs-cert-auto_py311\\python.exe",
+      "args": [
+        "main.py",
+        "--manual",
+        ".\\samples\\manual_pages_example.md",
+        "--output",
+        ".\\output\\review_result.xlsx",
+        "--company",
+        "테스트업체",
+        "--limit",
+        "2"
+      ],
+      "options": {
+        "cwd": "${workspaceFolder}"
+      },
+      "problemMatcher": []
+    }
+  ]
+}
